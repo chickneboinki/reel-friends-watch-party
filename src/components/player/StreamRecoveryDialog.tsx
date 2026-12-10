@@ -32,7 +32,7 @@ export function StreamRecoveryDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="overflow-hidden rounded-lg border-foreground/10 bg-popover/95 p-0 text-popover-foreground backdrop-blur-2xl sm:max-w-lg">
+      <DialogContent className="overflow-hidden rounded-lg border-foreground/10 bg-player-background/95 p-0 text-player-foreground backdrop-blur-2xl sm:max-w-lg">
         <div className="border-b border-foreground/10 bg-secondary/50 p-6 sm:p-7">
           <div className="mb-5 flex size-11 items-center justify-center rounded-lg bg-destructive/15 text-destructive">
             <AlertTriangle className="size-5" />

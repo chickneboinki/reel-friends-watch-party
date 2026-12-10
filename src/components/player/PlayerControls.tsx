@@ -187,7 +187,7 @@ function PanelShell({
   return (
     <section
       className={cn(
-        "player-menu absolute bottom-[calc(100%+0.85rem)] right-0 z-40 max-h-[min(32rem,65vh)] w-72 overflow-y-auto rounded-lg border border-foreground/10 bg-popover/90 p-3 text-popover-foreground shadow-2xl backdrop-blur-2xl max-sm:right-0 max-sm:w-[min(21rem,calc(100vw-2rem))]",
+        "player-menu absolute bottom-[calc(100%+0.85rem)] right-0 z-40 max-h-[min(32rem,65vh)] w-72 overflow-y-auto rounded-lg border border-foreground/10 bg-player-background/95 p-3 text-player-foreground shadow-2xl backdrop-blur-2xl max-sm:right-0 max-sm:w-[min(21rem,calc(100vw-2rem))]",
         wide && "w-[21rem]",
       )}
       role="dialog"
@@ -386,7 +386,7 @@ export function PlayerControls({
           />
         </div>
 
-        <div className="flex items-center gap-0.5 sm:gap-1">
+        <div className="flex items-center gap-0.5 sm:gap-1 max-sm:[&_button]:size-8 max-sm:[&_button]:p-0">
           <ControlButton
             label={playing ? "Pause video" : "Play video"}
             onClick={onTogglePlay}
@@ -447,7 +447,7 @@ export function PlayerControls({
             </div>
           </div>
 
-          <div className="ml-2 shrink-0 font-mono text-[10px] tabular-nums text-foreground/75 max-sm:ml-1 sm:text-[11px]">
+          <div className="ml-2 shrink-0 max-sm:hidden font-mono text-[10px] tabular-nums text-foreground/75 max-sm:ml-1 sm:text-[11px]">
             <span className="text-foreground">{formatTime(currentTime)}</span>
             <span className="mx-1 text-muted-foreground">/</span>
             <span>{formatTime(safeDuration)}</span>
@@ -506,7 +506,7 @@ export function PlayerControls({
             )}
           </div>
 
-          <div className={cn("relative max-md:hidden", panel === "audio" && "max-md:block")}>
+          <div className={cn("relative max-md:[&>button]:hidden", panel === "audio" ? "block" : "max-md:hidden")}>
             <MenuButton
               label="Audio track and boost"
               panel="audio"
@@ -734,7 +734,7 @@ export function PlayerControls({
             )}
           </div>
 
-          <div className={cn("relative max-sm:hidden", panel === "quality" && "max-sm:block")}>
+          <div className={cn("relative max-sm:[&>button]:hidden", panel === "quality" ? "block" : "max-sm:hidden")}>
             <MenuButton
               label="Playback quality"
               panel="quality"
@@ -770,7 +770,7 @@ export function PlayerControls({
             )}
           </div>
 
-          <div className={cn("relative max-lg:hidden", panel === "speed" && "max-lg:block")}>
+          <div className={cn("relative max-lg:[&>button]:hidden", panel === "speed" ? "block" : "max-lg:hidden")}>
             <MenuButton
               label="Playback speed"
               panel="speed"
@@ -804,7 +804,7 @@ export function PlayerControls({
             )}
           </div>
 
-          <div className={cn("relative max-xl:hidden", panel === "stats" && "max-xl:block")}>
+          <div className={cn("relative max-xl:[&>button]:hidden", panel === "stats" ? "block" : "max-xl:hidden")}>
             <ControlButton
               label="Stats for nerds"
               onClick={() => onPanelChange(panel === "stats" ? null : "stats")}
