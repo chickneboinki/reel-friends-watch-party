@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { frameEndpoint, parseFrameStreams, type FrameStreams } from "@/lib/framextv";
 import { decodePublicStreamUrl, type NativeStream } from "@/lib/player-stream-decoder";
 
 const input = z.object({ provider: z.literal("vidrock"), type: z.enum(["movie", "tv"]), id: z.string().regex(/^\d{1,10}$/), season: z.number().int().min(1).max(999), episode: z.number().int().min(1).max(9999) });
@@ -51,5 +52,43 @@ export const resolveNativeStreams = createServerFn({ method: "GET" })
       return streams.length ? { streams, error: null } : fail("VidRock has no independently resolvable streams for this title.");
     } catch (error) {
       return fail(error instanceof Error && error.message.startsWith("VidRock") ? error.message : "VidRock could not resolve streams. Try its embed or another source.");
+    }
+  });
+const frameInput = z.object({
+  provider: z.enum(["cinejoy", "flixer", "vidzee", "meowtv", "rivestream", "thugtv", "movy", "vidnest"]),
+  type: z.enum(["movie", "tv"]), id: z.string().regex(/^\d{1,10}$/),
+  season: z.number().int().min(1).max(999), episode: z.number().int().min(1).max(9999),
+});
+
+export const resolveFrameStreams = createServerFn({ method: "GET" })
+  .inputValidator((value: unknown) => frameInput.parse(value))
+  .handler(async ({ data }): Promise<FrameStreams> => {
+    const fail = (error: string): FrameStreams => ({ streams: [], subtitles: [], error });
+    try {
+      const response = await fetch(frameEndpoint(data.provider, data.type, data.id, data.season, data.episode), {
+        signal: AbortSignal.timeout(15000), redirect: "manual", headers: { accept: "application/json" },
+      });
+      if (!response.ok) {
+        await response.body?.cancel();
+        return fail(response.status === 429 ? "Source is rate-limited. Opening embed fallback without retrying." : "Source is unavailable. Opening embed fallback.");
+      }
+      const reader = response.body?.getReader();
+      if (!reader) return fail("Source returned no streams. Opening embed fallback.");
+      const decoder = new TextDecoder();
+      let text = "";
+      let size = 0;
+      try {
+        for (;;) {
+          const chunk = await reader.read();
+          if (chunk.done) break;
+          size += chunk.value.byteLength;
+          if (size > 512000) return fail("Source response is unsupported. Opening embed fallback.");
+          text += decoder.decode(chunk.value, { stream: true });
+        }
+        text += decoder.decode();
+      } finally { await reader.cancel().catch(() => undefined); }
+      return parseFrameStreams(JSON.parse(text) as unknown, data.provider);
+    } catch {
+      return fail("Source could not connect. Opening embed fallback.");
     }
   });

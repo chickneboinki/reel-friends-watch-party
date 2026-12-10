@@ -1,3 +1,4 @@
+import { NativePlayerVideo } from "@/components/fx/NativePlayerVideo";
 import { Button } from "@/components/ui/button";
 import {
   ChevronRight,
@@ -612,8 +613,9 @@ export function CustomPlayer({
           onLoad={stream.markIframeLoaded}
         />
       ) : (
-        <video
-          ref={videoRef}
+        <NativePlayerVideo
+          managedExternally
+          videoRef={videoRef}
           className="absolute inset-0 size-full object-contain"
           style={videoStyle}
           poster={poster}
@@ -715,7 +717,7 @@ export function CustomPlayer({
         <Button variant="ghost"
           type="button"
           onClick={togglePlay}
-          className="absolute left-1/2 top-1/2 z-20 flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-foreground/20 bg-player-background/35 text-foreground shadow-2xl backdrop-blur-xl transition hover:scale-105 hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:size-20"
+          className="absolute left-1/2 top-1/2 z-20 hidden size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-foreground/20 bg-player-background/35 text-foreground shadow-2xl backdrop-blur-xl transition hover:scale-105 hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:flex sm:size-20"
           aria-label="Play video"
         >
           <Play className="ml-1 size-7 fill-current sm:size-8" />

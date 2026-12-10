@@ -1,10 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ComponentProps } from "react";
 import type Hls from "hls.js";
 
 type Props = { src: string; videoRef: { current: HTMLVideoElement | null }; onError: (message: string) => void; startAt: number; forceHls?: boolean };
 
 /** Native media is owned by BirchOS; embeds are never represented as native sources. */
-export function NativePlayerVideo({ src, videoRef, onError, startAt, forceHls = false }: Props) {
+function LegacyNativePlayerVideo({ src, videoRef, onError, startAt, forceHls = false }: Props) {
   const errorRef = useRef(onError);
   errorRef.current = onError;
   useEffect(() => {
@@ -66,4 +66,18 @@ export function NativePlayerVideo({ src, videoRef, onError, startAt, forceHls = 
     };
   }, [src, videoRef, startAt, forceHls]);
   return <video ref={element => { videoRef.current = element; }} aria-label="BirchOS native video" playsInline preload="metadata" className="absolute inset-0 size-full object-contain" />;
+}
+
+type ManagedProps = Omit<ComponentProps<"video">, "ref"> & {
+  managedExternally: true;
+  videoRef: { current: HTMLVideoElement | null };
+};
+
+/** Uploaded controls own HLS attachment; legacy callers keep their existing lifecycle. */
+export function NativePlayerVideo(props: (Props & { managedExternally?: false }) | ManagedProps) {
+  if (props.managedExternally) {
+    const { managedExternally: _managed, videoRef, ...attributes } = props;
+    return <video {...attributes} ref={element => { videoRef.current = element; }} />;
+  }
+  return <LegacyNativePlayerVideo {...props} />;
 }
