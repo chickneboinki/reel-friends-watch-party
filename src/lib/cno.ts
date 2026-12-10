@@ -64,15 +64,24 @@ export function mintGate(): Promise<string> {
         if (done) return; done = true;
         window.clearTimeout(timer); delete w[cb]; script.remove();
         if (isValidGate(token)) { writeStoredGate(token); resolve(token.trim()); return; }
-        if (++attempts < 2) { window.setTimeout(run, 600); return; }
+        if (++attempts < 3) { window.setTimeout(run, 400 * attempts); return; }
         reject(new Error("Couldn't get a CNO access code automatically. Paste one below."));
       };
       w[cb] = (token: unknown) => finish(typeof token === "string" ? token : "");
       const timer = window.setTimeout(() => finish(""), 8000);
       script.async = true;
       script.onerror = () => finish("");
-      script.src = `${CNO_ORIGIN}/screen-api/pass.js?c=${cb}&_=${Date.now().toString(36)}`;
-      document.head.appendChild(script);
+      const qs = `c=${cb}&_=${Date.now().toString(36)}`;
+      if (attempts === 1) {
+        // Fallback used by CNO's own client: fetch pass.txt and run it in the page.
+        fetch(cnoRelay(`${CNO_ORIGIN}/screen-api/pass.txt?${qs}`), { cache: "no-store" })
+          .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
+          .then((code) => { Function(code)(); })
+          .catch(() => finish(""));
+      } else {
+        script.src = attempts === 2 ? cnoRelay(`${CNO_ORIGIN}/screen-api/pass.js?${qs}`) : `${CNO_ORIGIN}/screen-api/pass.js?${qs}`;
+        document.head.appendChild(script);
+      }
     };
     run();
   });
