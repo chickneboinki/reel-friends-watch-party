@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Maximize, Minimize } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { isPlayerFullscreen, onFullscreenChange, togglePlayerFullscreen } from "@/lib/player-fullscreen";
-import { readPreferences, savePreferences, usePreferences } from "@/lib/preferences";
+import { readPreferences, savePreferences, usePreferences, withPlaybackPreferences } from "@/lib/preferences";
 import { StreamPlayer } from "./StreamPlayer";
 
 // Keep direct sports embeds by default; explicitly selected relay uses the same validated URL.
@@ -23,7 +23,7 @@ export function LiveSportsPlayer({ src, title }: { src: string; title: string })
   };
   return <>
     {ready && prefs.sportsProxy === "birch" ? <StreamPlayer src={src} title={title} frameRef={frameRef} forceRelay relaySandbox={false} /> : <div data-player-wrapper className="relative aspect-video w-full overflow-hidden rounded-lg bg-background ring-1 ring-border">
-      {ready && <iframe ref={frameRef} src={src} title={title} className="size-full border-0" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowFullScreen />}
+      {ready && <iframe ref={frameRef} src={withPlaybackPreferences(src, prefs)} title={title} className="size-full border-0" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowFullScreen />}
     </div>}
     <div className="mt-3 flex flex-wrap gap-2">
       <Button variant="outline" aria-pressed={prefs.sportsProxy === "birch"} title="Relay works on school networks; Direct is faster at home" onClick={() => savePreferences({ ...readPreferences(), sportsProxy: prefs.sportsProxy === "birch" ? "none" : "birch" })}>

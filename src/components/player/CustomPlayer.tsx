@@ -155,7 +155,7 @@ export function CustomPlayer({
 
   useEffect(() => {
     if (!preferencesLoaded || appPrefs.audioLanguage === "original") return;
-    const track = stream.audioTracks.find(item => languageMatches(item.language, appPrefs.audioLanguage));
+    const track = stream.audioTracks.find(item => item.id === stream.currentAudioTrack && languageMatches(item.language, appPrefs.audioLanguage)) ?? stream.audioTracks.find(item => languageMatches(item.language, appPrefs.audioLanguage));
     if (track && track.id !== stream.currentAudioTrack) {
       stream.setAudioTrack(track.id);
       setPreferences(current => ({ ...current, audioTrackId: track.id, audioMode: track.mode }));
@@ -507,10 +507,7 @@ export function CustomPlayer({
           setVolume(preferences.volume - 0.05);
           break;
         case "c":
-          setPreferences((current) => ({
-            ...current,
-            subtitlesEnabled: !current.subtitlesEnabled,
-          }));
+          savePreferences({ ...readPreferences(), subtitlesEnabled: !preferences.subtitlesEnabled });
           break;
         case ">":
           changeRate(nextPlaybackRate(preferences.playbackRate, 1));
