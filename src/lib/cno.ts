@@ -19,7 +19,7 @@ export function cnoMediaPath(type: "movie" | "tv", id: string, season = 1, episo
 
 export function parseMasterPlaylist(text: string) {
   const lines = text.split(/\r?\n/);
-  const out: { bandwidth?: number; resolution?: string; uri: string }[] = [];
+  const out: { bandwidth?: number | undefined; resolution?: string | undefined; uri: string }[] = [];
   lines.forEach((raw, i) => {
     const line = raw.trim();
     if (!line.startsWith("#EXT-X-STREAM-INF:")) return;

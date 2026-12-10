@@ -61,7 +61,7 @@ export function CustomPlayer2({ title, startAt = 0, overlay, onProgress, mediaId
 
   return (
     <div className="space-y-2">
-      <UploadedPlayer key={`${type}:${id}:${season}:${episode}`} title={title} servers={servers} subtitles={subtitles} storageKey={`cno-${type}-${id}-${season}-${episode}`} autoPlay={prefs.autoStart} startAt={startAt} maxRetries={0} onProgress={onProgress} overlay={overlay} onPlaybackError={(m) => setMessage(m)} />
+      <UploadedPlayer key={`${type}:${id}:${season}:${episode}`} title={title} servers={servers} subtitles={subtitles} storageKey={`cno-${type}-${id}-${season}-${episode}`} autoPlay={prefs.autoStart} startAt={startAt} maxRetries={0} {...(onProgress ? { onProgress } : {})} overlay={overlay} onPlaybackError={(m) => setMessage(m)} />
       <button type="button" className="text-xs text-muted-foreground underline" onClick={() => setEditing(true)}>Change CNO access code</button>
     </div>
   );
