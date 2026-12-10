@@ -21,6 +21,7 @@ import { fetchSkipTimes } from "@/lib/anime-resolver.functions";
 import { tmdb } from "@/lib/tmdb.functions";
 import { img, Player, Rail, Shell } from "./Shell";
 import { CustomPlayer } from "./CustomPlayer";
+import { CustomPlayer2 } from "./CustomPlayer2";
 import { customPlayerUrl, type CustomPlayerSource } from "@/lib/custom-player-sources";
 
 import { needsExplicitTmdbMovie } from "@/lib/movie-identity";
@@ -160,7 +161,7 @@ export function WatchView({ id, type, src, sub, s, e, nextEpisode, seasonEpisode
   });
   // Every title/episode starts on SUB; DUB only plays after the viewer picks it.
   const [audio, setAudio] = useState<"sub" | "dub">("sub");
-  const [source, setSource] = useState<"framextv" | "bingeapi" | "custom">(type === "movie" && needsExplicitTmdbMovie(id) ? "custom" : "framextv");
+  const [source, setSource] = useState<"framextv" | "bingeapi" | "custom" | "custom2">(type === "movie" && needsExplicitTmdbMovie(id) ? "custom" : "framextv");
   const [customSource, setCustomSource] = useState<CustomPlayerSource>(type === "movie" && needsExplicitTmdbMovie(id) ? "vidlink" : "autoembed");
   useEffect(() => {
     last.current = { time: 0, duration: 0 };
@@ -269,7 +270,7 @@ export function WatchView({ id, type, src, sub, s, e, nextEpisode, seasonEpisode
         {startAt > 5 && <div className="mt-4 flex items-center gap-3 text-sm text-muted-foreground"><span>Resumed at <b className="text-foreground">{fmt(startAt)}</b></span><button className="underline font-semibold text-foreground" onClick={() => { setFresh(true); last.current.time = 0; setKey(k => k + 1); }}>Start from beginning</button></div>}
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <div className="inline-flex rounded-full border border-border bg-secondary/50 p-1">
-            {([["framextv", "FrameXTV"], ["bingeapi", "BingeAPI"], ["custom", "Custom Player"]] as const).map(([key, label]) => (
+            {([["framextv", "FrameXTV"], ["bingeapi", "BingeAPI"], ["custom", "Custom Player 1"], ["custom2", "Custom Player 2"]] as const).map(([key, label]) => (
               <Button variant="ghost" size="sm" key={key} aria-pressed={source === key} onClick={() => setSource(key)} className={`h-8 px-3 sm:px-4 rounded-full text-[13px] font-bold ${source === key ? "bg-foreground text-background hover:bg-foreground/90 hover:text-background" : "text-muted-foreground"}`}>{label}</Button>
             ))}
           </div>
@@ -295,6 +296,8 @@ export function WatchView({ id, type, src, sub, s, e, nextEpisode, seasonEpisode
                 </>
               )}
             </div>
+          ) : source === "custom2" ? (
+            <CustomPlayer2 key={key} startAt={startAt} title={`${title}${year ? ` (${year})` : ""}${type === "tv" ? ` — S${s ?? 1}E${e ?? 1}` : ""}`} overlay={skipOverlay} mediaIdentity={{ type, id, season: s ?? 1, episode: providerEpisode }} onProgress={(time, duration) => { last.current = { time, duration }; setPlayTime(time); if (duration > 60 && time >= duration - 0.5 && autoPrefsRef.current.autoNextEpisode) advanceEpisode(); }} />
           ) : source === "custom" ? (
             <CustomPlayer key={key} startAt={startAt} src={playSrc} title={`${title}${year ? ` (${year})` : ""}${type === "tv" ? ` — S${s ?? 1}E${e ?? 1}` : ""}`} source={customSource} onSourceChange={setCustomSource} frameRef={frameRef} onFullscreen={() => void fullscreen()} overlay={skipOverlay} mediaIdentity={{ type, id, season: s ?? 1, episode: providerEpisode }} onProgress={(time, duration) => { last.current = { time, duration }; setPlayTime(time); if (duration > 60 && time >= duration - 0.5 && autoPrefsRef.current.autoNextEpisode) advanceEpisode(); }} />
           ) : (

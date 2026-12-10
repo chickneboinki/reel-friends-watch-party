@@ -24,6 +24,7 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as TvRouteImport } from './routes/tv'
 import { Route as AuthenticatedSportsRouteImport } from './routes/_authenticated/sports'
 import { Route as AnimeIdRouteImport } from './routes/anime_.$id'
+import { Route as ApiCnoRouteImport } from './routes/api/cno'
 import { Route as ApiMediaRouteImport } from './routes/api/media'
 import { Route as ApiProxyRouteImport } from './routes/api/proxy'
 import { Route as MovieIdRouteImport } from './routes/movie_.$id'
@@ -112,6 +113,11 @@ const AnimeIdRoute = AnimeIdRouteImport.update({
   path: '/anime/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCnoRoute = ApiCnoRouteImport.update({
+  id: '/api/cno',
+  path: '/api/cno',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiMediaRoute = ApiMediaRouteImport.update({
   id: '/api/media',
   path: '/api/media',
@@ -194,6 +200,7 @@ export interface FileRoutesByFullPath {
   '/tv': typeof TvRoute
   '/sports': typeof AuthenticatedSportsRoute
   '/anime/$id': typeof AnimeIdRoute
+  '/api/cno': typeof ApiCnoRoute
   '/api/media': typeof ApiMediaRoute
   '/api/proxy': typeof ApiProxyRoute
   '/movie/$id': typeof MovieIdRoute
@@ -223,6 +230,7 @@ export interface FileRoutesByTo {
   '/tv': typeof TvRoute
   '/sports': typeof AuthenticatedSportsRoute
   '/anime/$id': typeof AnimeIdRoute
+  '/api/cno': typeof ApiCnoRoute
   '/api/media': typeof ApiMediaRoute
   '/api/proxy': typeof ApiProxyRoute
   '/movie/$id': typeof MovieIdRoute
@@ -254,6 +262,7 @@ export interface FileRoutesById {
   '/tv': typeof TvRoute
   '/_authenticated/sports': typeof AuthenticatedSportsRoute
   '/anime_/$id': typeof AnimeIdRoute
+  '/api/cno': typeof ApiCnoRoute
   '/api/media': typeof ApiMediaRoute
   '/api/proxy': typeof ApiProxyRoute
   '/movie_/$id': typeof MovieIdRoute
@@ -285,6 +294,7 @@ export interface FileRouteTypes {
     | '/tv'
     | '/sports'
     | '/anime/$id'
+    | '/api/cno'
     | '/api/media'
     | '/api/proxy'
     | '/movie/$id'
@@ -314,6 +324,7 @@ export interface FileRouteTypes {
     | '/tv'
     | '/sports'
     | '/anime/$id'
+    | '/api/cno'
     | '/api/media'
     | '/api/proxy'
     | '/movie/$id'
@@ -344,6 +355,7 @@ export interface FileRouteTypes {
     | '/tv'
     | '/_authenticated/sports'
     | '/anime_/$id'
+    | '/api/cno'
     | '/api/media'
     | '/api/proxy'
     | '/movie_/$id'
@@ -374,6 +386,7 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   TvRoute: typeof TvRoute
   AnimeIdRoute: typeof AnimeIdRoute
+  ApiCnoRoute: typeof ApiCnoRoute
   ApiMediaRoute: typeof ApiMediaRoute
   ApiProxyRoute: typeof ApiProxyRoute
   MovieIdRoute: typeof MovieIdRoute
@@ -492,6 +505,13 @@ declare module '@tanstack/react-router' {
       path: '/anime/$id'
       fullPath: '/anime/$id'
       preLoaderRoute: typeof AnimeIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/cno': {
+      id: '/api/cno'
+      path: '/api/cno'
+      fullPath: '/api/cno'
+      preLoaderRoute: typeof ApiCnoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/media': {
@@ -627,6 +647,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   TvRoute: TvRoute,
   AnimeIdRoute: AnimeIdRoute,
+  ApiCnoRoute: ApiCnoRoute,
   ApiMediaRoute: ApiMediaRoute,
   ApiProxyRoute: ApiProxyRoute,
   MovieIdRoute: MovieIdRoute,
