@@ -30,8 +30,8 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Import architecture
-- Keep custom-player media lifecycle in useCustomPlayerMedia and capability adapters in custom-player-media; expose only quality/audio tracks reported by the current video, and preserve provider controls for inaccessible embeds rather than inventing capabilities or source identities.
-- Own native HTML5/HLS attachment and cleanup in NativePlayerVideo; keep historical provider aliases separate from executable source adapters and label missing resolvers explicitly, because a researched name or responding embed does not prove direct playback availability.
+- Keep the uploaded native player lifecycle in components/player/useStreamController and bridge watch identity, progress, and secured relay in fx/CustomPlayer; preserve provider controls in StreamPlayer for inaccessible embeds and expose only reported tracks, so native and embed capabilities remain distinct.
+- Own uploaded-player HTML5/HLS attachment and cleanup in useStreamController; retain NativePlayerVideo for legacy consumers; keep historical provider aliases separate from executable source adapters and label missing resolvers explicitly, because a researched name or responding embed does not prove direct playback availability.
 - Resolve VidRock through its fixed public endpoints and browser-published URL envelope format in a server function; bound response sizes and stop on denied/rate-limited requests, because direct playback must not depend on FrameXTV or become an arbitrary URL proxy.
 - Keep Dub selected on provider failures and stop automatic retries on access-denied or rate-limit errors; only the viewer may switch audio, preventing disguised Sub playback and retry floods.
 - Keep the target TanStack runtime and generated Cloud integrations; source dependencies must not replace pinned framework versions.

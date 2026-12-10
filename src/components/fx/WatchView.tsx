@@ -288,7 +288,7 @@ export function WatchView({ id, type, src, sub, s, e, nextEpisode, seasonEpisode
               )}
             </div>
           ) : source === "custom" ? (
-            <CustomPlayer key={key} src={playSrc} title={`${title}${year ? ` (${year})` : ""}${type === "tv" ? ` — S${s ?? 1}E${e ?? 1}` : ""}`} source={customSource} onSourceChange={setCustomSource} frameRef={frameRef} onFullscreen={() => void fullscreen()} overlay={skipOverlay} mediaIdentity={{ type, id, season: s ?? 1, episode: providerEpisode }} onProgress={(time, duration) => { last.current = { time, duration }; setPlayTime(time); }} />
+            <CustomPlayer key={key} startAt={startAt} src={playSrc} title={`${title}${year ? ` (${year})` : ""}${type === "tv" ? ` — S${s ?? 1}E${e ?? 1}` : ""}`} source={customSource} onSourceChange={setCustomSource} frameRef={frameRef} onFullscreen={() => void fullscreen()} overlay={skipOverlay} mediaIdentity={{ type, id, season: s ?? 1, episode: providerEpisode }} onProgress={(time, duration) => { last.current = { time, duration }; setPlayTime(time); }} />
           ) : (
             <Player
               key={key}

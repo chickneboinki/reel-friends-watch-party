@@ -55,6 +55,9 @@
  */
 
 @theme inline {
+  --color-player-background: var(--background);
+  --color-player-foreground: var(--foreground);
+  --shadow-player: var(--player-shadow);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -470,3 +473,109 @@ html.player-fs-active [data-player-wrapper] {
   transform: none !important;
   filter: none !important;
 }
+
+/* Uploaded player styles reuse BirchOS semantic roles. */
+:root {
+  --player-background: var(--background);
+  --player-foreground: var(--foreground);
+  --player-shadow: 0 0 0 1px var(--border);
+  --subtitle-backdrop: var(--caption-surface);
+  --subtitle-white: var(--caption-default);
+  --subtitle-yellow: var(--caption-yellow);
+  --subtitle-cyan: var(--caption-cyan);
+  --subtitle-green: var(--caption-green);
+}
+.player-glass {
+  background: color-mix(in oklab, var(--player-background) 76%, transparent);
+  backdrop-filter: blur(24px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 6%),
+    0 16px 50px oklch(0 0 0 / 35%);
+}
+
+.player-menu {
+  animation: menu-enter 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  scrollbar-width: thin;
+  scrollbar-color: var(--muted-foreground) transparent;
+}
+
+@keyframes menu-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.player-range {
+  --range-thumb-size: 0.75rem;
+}
+
+.player-range::-webkit-slider-thumb {
+  width: var(--range-thumb-size);
+  height: var(--range-thumb-size);
+  appearance: none;
+  border-radius: 999px;
+  background: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 18%, transparent);
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.player-range::-moz-range-thumb {
+  width: var(--range-thumb-size);
+  height: var(--range-thumb-size);
+  border: 0;
+  border-radius: 999px;
+  background: var(--primary);
+  opacity: 0;
+}
+
+.player-range:hover::-webkit-slider-thumb,
+.player-range:focus-visible::-webkit-slider-thumb,
+.player-range:hover::-moz-range-thumb,
+.player-range:focus-visible::-moz-range-thumb {
+  opacity: 1;
+}
+
+.player-range:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+  border-radius: 999px;
+}
+
+.subtitle-text-white {
+  color: var(--subtitle-white);
+  text-shadow: 0 1px 3px var(--subtitle-backdrop);
+}
+.subtitle-text-yellow {
+  color: var(--subtitle-yellow);
+  text-shadow: 0 1px 3px var(--subtitle-backdrop);
+}
+.subtitle-text-cyan {
+  color: var(--subtitle-cyan);
+  text-shadow: 0 1px 3px var(--subtitle-backdrop);
+}
+.subtitle-text-green {
+  color: var(--subtitle-green);
+  text-shadow: 0 1px 3px var(--subtitle-backdrop);
+}
+.subtitle-swatch-white {
+  background: var(--subtitle-white);
+}
+.subtitle-swatch-yellow {
+  background: var(--subtitle-yellow);
+}
+.subtitle-swatch-cyan {
+  background: var(--subtitle-cyan);
+}
+.subtitle-swatch-green {
+  background: var(--subtitle-green);
+}
+
+
+@media (max-width: 639px) { .player-menu { position: fixed; left: 1rem; right: 1rem; bottom: 1rem; width: auto; max-height: 70dvh; z-index: 80; } }
+@media (prefers-reduced-motion: reduce) { .group\/player *, .player-menu { animation: none; transition: none; } }
