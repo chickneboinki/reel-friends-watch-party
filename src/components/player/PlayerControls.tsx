@@ -49,6 +49,7 @@ import {
 } from "./types/player";
 
 interface PlayerControlsProps {
+  settingsContent?: ReactNode;
   visible: boolean;
   playing: boolean;
   buffering: boolean;
@@ -290,6 +291,7 @@ export function PlayerControls({
   onToggleSubtitles,
   onSubtitleSettings,
   onPreviewTime,
+  settingsContent,
 }: PlayerControlsProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const isEmbed = activeServer?.type === "iframe";
@@ -412,7 +414,7 @@ export function PlayerControls({
             <FastForward className="size-[18px]" />
           </ControlButton>
           <ControlButton
-            label="Skip intro, forward 85 seconds"
+            label="Forward 85 seconds"
             onClick={() => onSkip(85)}
             disabled={isEmbed}
             className="max-lg:hidden"
@@ -508,18 +510,18 @@ export function PlayerControls({
 
           <div className={cn("relative max-md:[&>button]:hidden", panel === "audio" ? "block" : "max-md:hidden")}>
             <MenuButton
-              label="Audio track and boost"
+              label="Audio language"
               panel="audio"
               currentPanel={panel}
               onPanelChange={onPanelChange}
             >
               <AudioLines className="size-4" />
-              <span className="max-xl:hidden">{audioMode === "dub" ? "Dub" : "Audio"}</span>
+              <span className="max-xl:hidden">{audioMode === "dub" ? "Dub" : "Language"}</span>
             </MenuButton>
             {panel === "audio" && (
-              <PanelShell title="Sound, your way" eyebrow="Audio">
+              <PanelShell title="Audio language" eyebrow="Spoken audio">
                 <p className="px-2 pb-2 font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
-                  Audio track
+                  Language
                 </p>
                 {audioTracks.length > 0 ? (
                   audioTracks.map((track) => (
@@ -837,7 +839,7 @@ export function PlayerControls({
             )}
           </div>
 
-          <div className="relative sm:hidden">
+          <div className="relative">
             <ControlButton
               label="More playback settings"
               onClick={() => onPanelChange(panel === "more" ? null : "more")}
@@ -846,9 +848,10 @@ export function PlayerControls({
               <Settings2 className="size-[18px]" />
             </ControlButton>
             {panel === "more" && (
-              <PanelShell title="More ways to watch" eyebrow="Player settings">
+              <PanelShell title="Playback settings" eyebrow="Preferences">
+                {settingsContent && <div className="space-y-2 border-b border-border pb-3 mb-2">{settingsContent}</div>}
                 <SelectRow
-                  title="Audio & boost"
+                  title="Audio language"
                   detail="Tracks and 200% amplification"
                   onClick={() => onPanelChange("audio")}
                 />
@@ -868,8 +871,8 @@ export function PlayerControls({
                   onClick={() => onPanelChange("stats")}
                 />
                 <SelectRow
-                  title="Skip intro"
-                  detail="Jump forward 85 seconds"
+                  title="Forward 85 seconds"
+                  detail="Seek forward"
                   onClick={() => {
                     onSkip(85);
                     onPanelChange(null);

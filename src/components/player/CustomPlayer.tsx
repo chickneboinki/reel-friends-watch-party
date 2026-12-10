@@ -21,6 +21,7 @@ import {
 } from "react";
 import type Hls from "hls.js";
 
+import { LANGUAGES, languageMatches, readPreferences, savePreferences, usePreferences } from "@/lib/preferences";
 import { cn } from "@/lib/utils";
 import { PlayerControls } from "./PlayerControls";
 import { StreamRecoveryDialog } from "./StreamRecoveryDialog";
@@ -65,7 +66,9 @@ export function CustomPlayer({
   onPlaybackError,
   onProgress,
   overlay,
+  settingsContent,
 }: CustomPlayerProps) {
+  const appPrefs = usePreferences();
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const previewVideoRef = useRef<HTMLVideoElement>(null);
@@ -117,6 +120,7 @@ export function CustomPlayer({
     servers,
     preferredAudioMode: preferences.audioMode,
     preferredAudioTrackId: preferences.audioTrackId,
+    preferredAudioLanguage: appPrefs.audioLanguage,
     maxRetries,
     retryDelayMs,
     stallTimeoutMs,
@@ -142,6 +146,21 @@ export function CustomPlayer({
     setResumeTimestamp(startAt > 0 ? 0 : saved.timestamp > 10 ? saved.timestamp : 0);
     setPreferencesLoaded(true);
   }, [startAt, storageKey]);
+
+  useEffect(() => {
+    if (!preferencesLoaded) return;
+    const track = subtitles.find(item => languageMatches(item.language, appPrefs.subtitleLanguage));
+    setPreferences(current => ({ ...current, subtitlesEnabled: appPrefs.subtitlesEnabled && Boolean(track), subtitleTrackId: track?.id ?? null, subtitleSettings: appPrefs.subtitleSettings }));
+  }, [preferencesLoaded, subtitles, appPrefs.subtitlesEnabled, appPrefs.subtitleLanguage, appPrefs.subtitleSettings]);
+
+  useEffect(() => {
+    if (!preferencesLoaded || appPrefs.audioLanguage === "original") return;
+    const track = stream.audioTracks.find(item => languageMatches(item.language, appPrefs.audioLanguage));
+    if (track && track.id !== stream.currentAudioTrack) {
+      stream.setAudioTrack(track.id);
+      setPreferences(current => ({ ...current, audioTrackId: track.id, audioMode: track.mode }));
+    }
+  }, [preferencesLoaded, appPrefs.audioLanguage, stream.audioTracks, stream.currentAudioTrack, stream.setAudioTrack]);
 
   useEffect(() => {
     if (!preferencesLoaded) return;
@@ -402,6 +421,7 @@ export function CustomPlayer({
       const track = stream.audioTracks.find((item) => item.id === id);
       if (!track) return;
       stream.setAudioTrack(id);
+      savePreferences({ ...readPreferences(), audioLanguage: LANGUAGES.find(item => languageMatches(track.language, item.code))?.code ?? "original" });
       setPreferences((current) => ({ ...current, audioTrackId: id, audioMode: track.mode }));
     },
     [stream],
@@ -409,6 +429,8 @@ export function CustomPlayer({
 
   const selectSubtitle = useCallback(
     (id: string | null) => {
+      const track = subtitles.find(item => item.id === id);
+      savePreferences({ ...readPreferences(), subtitlesEnabled: id !== null, ...(track ? { subtitleLanguage: LANGUAGES.find(item => languageMatches(track.language, item.code))?.code ?? "en" } : {}) });
       setPreferences((current) => ({
         ...current,
         subtitleTrackId: id ?? current.subtitleTrackId ?? subtitles[0]?.id ?? null,
@@ -420,6 +442,7 @@ export function CustomPlayer({
   );
 
   const updateSubtitleSettings = useCallback((subtitleSettings: SubtitleSettings) => {
+    savePreferences({ ...readPreferences(), subtitleSettings });
     setPreferences((current) => ({ ...current, subtitleSettings }));
   }, []);
 
@@ -861,10 +884,9 @@ export function CustomPlayer({
         onQualityChange={stream.setQuality}
         onAudioChange={selectAudio}
         onSubtitleChange={selectSubtitle}
-        onToggleSubtitles={() =>
-          setPreferences((current) => ({ ...current, subtitlesEnabled: !current.subtitlesEnabled }))
-        }
+        onToggleSubtitles={() => savePreferences({ ...readPreferences(), subtitlesEnabled: !preferences.subtitlesEnabled })}
         onSubtitleSettings={updateSubtitleSettings}
+        settingsContent={settingsContent}
         onPreviewTime={handlePreviewTime}
       />
 

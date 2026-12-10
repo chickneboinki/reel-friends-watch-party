@@ -113,6 +113,7 @@ export interface CustomPlayerProps {
   onTheaterModeChange?: (enabled: boolean) => void;
   onProgress?: (time: number, duration: number) => void;
   overlay?: import("react").ReactNode;
+  settingsContent?: import("react").ReactNode;
   onPlaybackError?: (message: string) => void;
 }
 
@@ -121,6 +122,7 @@ export interface StreamControllerOptions {
   servers: StreamServer[];
   preferredAudioMode: AudioMode;
   preferredAudioTrackId: string | null;
+  preferredAudioLanguage?: string;
   maxRetries?: number;
   retryDelayMs?: number;
   stallTimeoutMs?: number;

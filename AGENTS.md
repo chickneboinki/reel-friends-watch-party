@@ -43,3 +43,5 @@ use the editor.
 - Centralize username credential normalization in account-identity; use the original deterministic synthetic address for username accounts and allow real emails at sign-in to preserve existing accounts.
 
 - Resolve the eight executable FrameXTV adapters on demand through the fixed allowlisted endpoint, normalize bounded HTTPS HLS and caption responses, and switch once to direct embed fallback without retrying denied/rate-limited sources; this preserves uploaded controls without provider retry floods.
+
+- Keep playback personalizations in the shared profile/device preferences and automation store; native players select only reported audio tracks and captions, while inaccessible embeds receive supported preferences without promising cross-origin control. This preserves choices across titles without generating translated media.

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
-import { PLAYER_SANDBOX, usePreferences } from "@/lib/preferences";
+import { PLAYER_SANDBOX, usePreferences, withPlaybackPreferences } from "@/lib/preferences";
 import { withPreferredServer } from "@/lib/server-order";
 import { clearPlayerLog, getPlayerLog, playerLog, shortUrl, subscribePlayerLog } from "@/lib/player-log";
 
@@ -13,9 +13,9 @@ const needsRelay = (src: string) => src.includes("megaplay.buzz") || src.startsW
 const directOnly = (src: string) => /^https:\/\/([a-z0-9-]+\.)*(youtube-nocookie\.com)\//.test(src);
 
 export function StreamPlayer({ src: rawSrc, title, frameRef, overlay, forceRelay = false, relaySandbox = true, directSandbox = true, connectionMode, onUseSub }: { onUseSub?: () => void; directSandbox?: boolean; connectionMode?: "direct" | "relay"; relaySandbox?: boolean; src: string; title: string; frameRef?: { current: HTMLIFrameElement | null }; forceRelay?: boolean; overlay?: import("react").ReactNode }) {
-  const src = withPreferredServer(rawSrc);
-  const isBinge = src.startsWith("https://bingeapi.st/");
   const prefs = usePreferences();
+  const src = withPlaybackPreferences(withPreferredServer(rawSrc), prefs);
+  const isBinge = src.startsWith("https://bingeapi.st/");
   const skipRelay = directOnly(src);
   const mode = connectionMode === "direct" ? "none" : connectionMode === "relay" || forceRelay || needsRelay(src) || (prefs.proxy === "birch" && !skipRelay) ? "birch" : "none";
   const ref = useRef<HTMLIFrameElement>(null);

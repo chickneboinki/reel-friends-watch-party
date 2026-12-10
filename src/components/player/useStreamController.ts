@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type Hls from "hls.js";
 
+import { languageMatches } from "@/lib/preferences";
 import { nextServerIndex, stopsAutomaticRecovery } from "./player-utils";
 import type {
   AudioTrack,
@@ -11,6 +12,10 @@ import type {
   StreamControllerOptions,
   StreamStatus,
 } from "./types/player";
+
+type NativeAudioTrack = { id: string; label: string; language: string; enabled: boolean };
+type NativeAudioTracks = EventTarget & { length: number; [index: number]: NativeAudioTrack | undefined };
+const nativeAudioTracks = (video: HTMLVideoElement | null) => (video as (HTMLVideoElement & { audioTracks?: NativeAudioTracks }) | null)?.audioTracks;
 
 const EMPTY_STATS: PlaybackStats = {
   bufferSeconds: 0,
@@ -27,6 +32,7 @@ export function useStreamController({
   servers,
   preferredAudioMode,
   preferredAudioTrackId,
+  preferredAudioLanguage = "original",
   maxRetries = 1,
   retryDelayMs = 900,
   stallTimeoutMs = 12000,
@@ -54,6 +60,8 @@ export function useStreamController({
   const resumePosition = useRef(0);
   const resumePlaying = useRef(false);
   const selectedAudioTrack = useRef<string | null>(preferredAudioTrackId);
+  const preferredAudioLanguageRef = useRef(preferredAudioLanguage);
+  preferredAudioLanguageRef.current = preferredAudioLanguage;
   const preferredAudioModeRef = useRef(preferredAudioMode);
   const iframeLoadedRef = useRef(false);
   const onFatalErrorRef = useRef(onFatalError);
@@ -193,7 +201,23 @@ export function useStreamController({
 
     if (!video) return;
 
+    const nativeTracks = nativeAudioTracks(video);
+    const readNativeAudio = () => {
+      if (disposed || hlsRef.current || !nativeTracks) return;
+      const reported = Array.from({ length: nativeTracks.length }, (_, index) => {
+        const track = nativeTracks[index];
+        return track ? { id: String(index), label: track.label || track.language || `Audio ${index + 1}`, language: track.language || "unknown", mode: "original" as const, default: track.enabled } : null;
+      }).filter((track): track is NonNullable<typeof track> => track !== null);
+      setAudioTracks(reported);
+      const preferred = reported.find(track => languageMatches(track.language, preferredAudioLanguageRef.current)) ?? reported.find(track => track.default);
+      if (preferred) {
+        for (let i = 0; i < nativeTracks.length; i++) { const track = nativeTracks[i]; if (track) track.enabled = String(i) === preferred.id; }
+        setCurrentAudioTrack(preferred.id);
+      }
+    };
+    nativeTracks?.addEventListener?.("addtrack", readNativeAudio);
     const onLoadedMetadata = () => {
+      readNativeAudio();
       if (disposed) return;
       updateHealth(activeServer.id, "healthy");
       retryCount.current = 0;
@@ -297,6 +321,7 @@ export function useStreamController({
           const fallbackTracks = tracks;
           setAudioTracks(fallbackTracks);
           const preferred =
+            fallbackTracks.find(track => languageMatches(track.language, preferredAudioLanguageRef.current) && (preferredAudioModeRef.current !== "dub" || track.mode === "dub")) ??
             fallbackTracks.find((track) => track.id === selectedAudioTrack.current && track.mode === preferredAudioModeRef.current) ??
             fallbackTracks.find((track) => track.mode === preferredAudioModeRef.current) ??
             (preferredAudioModeRef.current === "dub" ? undefined : fallbackTracks.find((track) => track.default) ?? fallbackTracks[0]);
@@ -350,6 +375,7 @@ export function useStreamController({
       disposed = true;
       clearStall();
       if (retryTimer) clearTimeout(retryTimer);
+      nativeTracks?.removeEventListener?.("addtrack", readNativeAudio);
       video.removeEventListener("loadedmetadata", onLoadedMetadata);
       video.removeEventListener("error", onVideoError);
       video.removeEventListener("waiting", onWaiting);
@@ -411,7 +437,11 @@ export function useStreamController({
     selectedAudioTrack.current = id;
     setCurrentAudioTrack(id);
     if (hlsRef.current) hlsRef.current.audioTrack = Number(id);
-  }, []);
+    else {
+      const tracks = nativeAudioTracks(videoRef.current);
+      if (tracks) for (let i = 0; i < tracks.length; i++) { const track = tracks[i]; if (track) track.enabled = String(i) === id; }
+    }
+  }, [videoRef]);
 
   const markIframeLoaded = useCallback(() => {
     if (!activeServer) return;

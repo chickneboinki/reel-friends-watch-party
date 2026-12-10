@@ -1,6 +1,8 @@
+import { PlaybackPersonalization } from "@/components/fx/PlaybackPersonalization";
+import { setPlaybackAutoPrefs } from "@/lib/playback-automation";
 import { AdminAccess } from "@/components/fx/AdminAccess";
 import { createFileRoute } from "@tanstack/react-router";
-import { Palette, Network, RotateCcw, Check } from "lucide-react";
+import { Palette, Network, RotateCcw, Check, Play } from "lucide-react";
 import { Shell } from "@/components/fx/Shell";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -9,8 +11,8 @@ import { ACCENTS, DEFAULT_PREFERENCES, savePreferences, usePreferences } from "@
 
 export const Route = createFileRoute("/settings")({
   head: () => ({ meta: [
-    { title: "Settings — BirchOS TV" }, { name: "description", content: "Your BirchOS TV appearance and player connection preferences." },
-    { property: "og:title", content: "Settings — BirchOS TV" }, { property: "og:description", content: "Your BirchOS TV appearance and player connection preferences." },
+    { title: "Settings — BirchOS TV" }, { name: "description", content: "Your saved BirchOS TV playback, language, subtitle, appearance and connection preferences." },
+    { property: "og:title", content: "Settings — BirchOS TV" }, { property: "og:description", content: "Your saved BirchOS TV playback, language, subtitle, appearance and connection preferences." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }), component: Settings,
 });
@@ -19,10 +21,11 @@ function Settings() {
   const prefs = usePreferences();
   return <Shell><div className="max-w-3xl mx-auto py-10">
     <div className="flex items-center justify-between gap-4 mb-8"><h1 className="text-3xl font-display font-bold">Settings</h1>
-      <Button variant="ghost" size="icon" title="Reset settings" aria-label="Reset settings" onClick={() => savePreferences(DEFAULT_PREFERENCES)}><RotateCcw /></Button>
+      <Button variant="ghost" size="icon" title="Reset settings" aria-label="Reset settings" onClick={() => { savePreferences(DEFAULT_PREFERENCES); setPlaybackAutoPrefs({ autoSkipIntro: false, autoSkipOutro: false, autoNextEpisode: false, autoReFullscreen: false }); }}><RotateCcw /></Button>
     </div>
-    <Tabs defaultValue="personalization">
-      <TabsList className="mb-6 bg-secondary"><TabsTrigger value="personalization"><Palette className="size-4 mr-2" />Personalization</TabsTrigger><TabsTrigger value="proxy"><Network className="size-4 mr-2" />Proxy</TabsTrigger></TabsList>
+    <Tabs defaultValue="playback">
+      <TabsList className="mb-6 bg-secondary"><TabsTrigger value="playback"><Play className="size-4 mr-2" />Playback</TabsTrigger><TabsTrigger value="personalization"><Palette className="size-4 mr-2" />Personalization</TabsTrigger><TabsTrigger value="proxy"><Network className="size-4 mr-2" />Proxy</TabsTrigger></TabsList>
+      <TabsContent value="playback"><PlaybackPersonalization /></TabsContent>
       <TabsContent value="personalization" className="space-y-8">
         <section><h2 className="text-lg font-semibold mb-4">Accent color</h2><div className="flex flex-wrap gap-4">
           {ACCENTS.map(accent => <div key={accent} className="text-center"><Button variant="outline" size="icon" className={`accent-swatch swatch-${accent} size-11 rounded-full ${prefs.accent === accent ? "ring-2 ring-ring ring-offset-2 ring-offset-background" : ""}`} aria-label={`${accent} accent`} aria-pressed={prefs.accent === accent} title={accent} onClick={() => savePreferences({ ...prefs, accent })}>{prefs.accent === accent && <Check />}</Button><p className="mt-2 text-xs capitalize text-muted-foreground">{accent}</p></div>)}

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { activeSkipSegment, computeNextEpisode, matchSkipButton, tryAutoSkipInDocument } from "@/lib/playback-automation";
+import { getPlaybackAutoPrefs, setPlaybackAutoPrefs, activeSkipSegment, computeNextEpisode, matchSkipButton, tryAutoSkipInDocument } from "@/lib/playback-automation";
 
 describe("playback-automation", () => {
   it("matches skip intro and skip outro labels", () => {
@@ -63,4 +63,11 @@ it("seeks an outro without a provider click", () => {
   expect(tryAutoSkipInDocument(document, { autoSkipIntro: false, autoSkipOutro: true, autoNextEpisode: false })).toBe("outro");
   expect(video.currentTime).toBe(1410); expect(click).not.toHaveBeenCalled();
   video.remove(); button.remove();
+});
+
+it.each(["autoSkipIntro", "autoSkipOutro", "autoNextEpisode"] as const)("remembers %s between episodes", key => {
+  setPlaybackAutoPrefs({ [key]: true });
+  expect(getPlaybackAutoPrefs()[key]).toBe(true);
+  setPlaybackAutoPrefs({ [key]: false });
+  expect(getPlaybackAutoPrefs()[key]).toBe(false);
 });

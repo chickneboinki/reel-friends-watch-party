@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 export type PlaybackAutoPrefs = {
   autoSkipIntro: boolean;
   autoSkipOutro: boolean;
@@ -49,6 +50,7 @@ export function setPlaybackAutoPrefs(patch: Partial<PlaybackAutoPrefs>): Playbac
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   } catch { /* ignore */ }
+  window.dispatchEvent(new Event("birchos-playback-settings"));
   return next;
 }
 
@@ -192,4 +194,15 @@ export function computeNextEpisode(
     return { s: nextSeason.season_number, e: 1 };
   }
   return null;
+}
+export function usePlaybackAutoPrefs() {
+  const [prefs, setPrefs] = useState<PlaybackAutoPrefs>(DEFAULT_PREFS);
+  useEffect(() => {
+    const load = () => setPrefs(getPlaybackAutoPrefs());
+    load();
+    window.addEventListener("birchos-playback-settings", load);
+    window.addEventListener("storage", load);
+    return () => { window.removeEventListener("birchos-playback-settings", load); window.removeEventListener("storage", load); };
+  }, []);
+  return prefs;
 }

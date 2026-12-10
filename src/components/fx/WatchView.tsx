@@ -9,7 +9,7 @@ import { readBingePlayback } from "@/lib/binge-player";
 import { isPlayerFullscreen, onFullscreenChange, togglePlayerFullscreen } from "@/lib/player-fullscreen";
 import {
   activeSkipSegment,
-  getPlaybackAutoPrefs,
+  usePlaybackAutoPrefs,
   seekPlayerFrame,
   setPlaybackAutoPrefs,
   type PlaybackAutoPrefs,
@@ -36,7 +36,7 @@ export function WatchView({ id, type, src, sub, s, e, nextEpisode, seasonEpisode
   const [playTime, setPlayTime] = useState(0);
   const [playerSkips, setPlayerSkips] = useState<SkipTimes>({ intro: null, outro: null });
   const lastAutoSkippedRef = useRef<{ key: string; at: number }>({ key: "", at: 0 });
-  const [autoPrefs, setAutoPrefs] = useState<PlaybackAutoPrefs>({ autoSkipIntro: false, autoSkipOutro: false, autoNextEpisode: false });
+  const autoPrefs = usePlaybackAutoPrefs();
   const autoPrefsRef = useRef(autoPrefs);
   autoPrefsRef.current = autoPrefs;
   const keepFullscreenRef = useRef<string | null>(null);
@@ -50,14 +50,13 @@ export function WatchView({ id, type, src, sub, s, e, nextEpisode, seasonEpisode
     void navigate({ to: "/watch/tv/$id", params: { id }, search: { s: nextEpisode.s, e: nextEpisode.e } });
     return true;
   }, [type, nextEpisode, id, navigate]);
-  useEffect(() => { setAutoPrefs(getPlaybackAutoPrefs()); }, []);
   useEffect(() => {
     advancedRef.current = false;
     setPlayTime(0);
     setPlayerSkips({ intro: null, outro: null });
     lastAutoSkippedRef.current = { key: "", at: 0 };
   }, [id, s, e]);
-  const updateAutoPref = (patch: Partial<PlaybackAutoPrefs>) => setAutoPrefs(setPlaybackAutoPrefs(patch));
+  const updateAutoPref = (patch: Partial<PlaybackAutoPrefs>) => setPlaybackAutoPrefs(patch);
   const q = useQuery({ queryKey: ["detail", type, id], queryFn: () => tmdb({ data: { path: `/${type}/${id}`, params: { append_to_response: "credits,videos,recommendations" } } }) });
   const d = q.data;
   const title = d?.title ?? d?.name ?? "…";
@@ -170,6 +169,15 @@ export function WatchView({ id, type, src, sub, s, e, nextEpisode, seasonEpisode
     lastAutoSkippedRef.current = { key: "", at: 0 };
   }, [source, customSource, audio]);
   const frameRef = useRef<HTMLIFrameElement | null>(null);
+  const playerRoot = useRef<HTMLDivElement>(null);
+  const seekActivePlayer = useCallback((time: number) => {
+    const video = playerRoot.current?.querySelector<HTMLVideoElement>("video");
+    if (video && Number.isFinite(video.duration) && video.duration > 0) {
+      video.currentTime = Math.min(time, video.duration - 0.5);
+      return true;
+    }
+    return seekPlayerFrame(frameRef.current, time);
+  }, []);
   const [isFull, setIsFull] = useState(false);
   useEffect(() => {
     const sync = () => setIsFull(isPlayerFullscreen(frameRef.current));
@@ -218,8 +226,8 @@ export function WatchView({ id, type, src, sub, s, e, nextEpisode, seasonEpisode
     if (lastAutoSkippedRef.current.key === segKey && Date.now() - lastAutoSkippedRef.current.at < 4000) return;
     lastAutoSkippedRef.current = { key: segKey, at: Date.now() };
     if (activeSkip.kind === "outro" && advanceEpisode()) return;
-    seekPlayerFrame(frameRef.current, activeSkip.end);
-  }, [activeSkip, autoPrefs.autoSkipIntro, autoPrefs.autoSkipOutro, id, s, e, advanceEpisode]);
+    seekActivePlayer(activeSkip.end);
+  }, [activeSkip, autoPrefs.autoSkipIntro, autoPrefs.autoSkipOutro, id, s, e, advanceEpisode, seekActivePlayer]);
   const waitingForDub = source === "framextv" && isAnime && audio === "dub" && !dubUrl;
   const providerEpisode = toSeasonRelative({
     seasons: tmdbSeasons,
@@ -233,7 +241,7 @@ export function WatchView({ id, type, src, sub, s, e, nextEpisode, seasonEpisode
   if (source === "framextv" && isAnime && dubUrl && audio === "dub") src = dubUrl;
   const startAt = fresh ? 0 : Math.floor(resume);
   const playSrc = startAt > 5 ? `${src}${src.includes("?") ? "&" : "?"}progress=${startAt}&t=${startAt}` : src;
-  const skipOverlay = activeSkip ? <Button onClick={() => { if (activeSkip.kind === "outro" && advanceEpisode()) return; seekPlayerFrame(frameRef.current, activeSkip.end); }} className="absolute bottom-20 right-4 z-20 h-10 rounded-full font-bold text-sm">{activeSkip.kind === "intro" ? "Skip Intro ⏭" : "Skip Outro ⏭"}</Button> : null;
+  const skipOverlay = activeSkip ? <Button onClick={() => { if (activeSkip.kind === "outro" && advanceEpisode()) return; seekActivePlayer(activeSkip.end); }} className="absolute bottom-20 right-4 z-20 h-10 rounded-full font-bold text-sm">{activeSkip.kind === "intro" ? "Skip Intro ⏭" : "Skip Outro ⏭"}</Button> : null;
   const party = async () => { if (!d) return; try { const p = await createParty({ media_type: type, media_id: id, title, poster: d.poster_path, is_private: false, ...(type === "tv" ? { season: s ?? 1, episode: e ?? 1 } : {}), ...(isAnime && audio === "dub" ? { audio: "dub", anilist_id: resolvedDub?.aniId ?? null } : {}) }); navigate({ to: "/party/$id", params: { id: p.id } }); } catch { /* signed out */ } };
   const share = () => navigator.clipboard?.writeText(location.href);
   const toDetails = (cls: string, label: ReactNode) => type === "tv"
@@ -275,7 +283,7 @@ export function WatchView({ id, type, src, sub, s, e, nextEpisode, seasonEpisode
             </div>
           )}
         </div>
-        <div data-episode-player className="mt-4 [&:fullscreen]:mt-0 [&:fullscreen]:bg-background [&:fullscreen]:h-screen [&:fullscreen]:w-screen [&:fullscreen>div]:w-full [&:fullscreen>div]:h-full [&:fullscreen_[data-player-wrapper]]:h-full [&:fullscreen_[data-player-wrapper]]:aspect-auto [&:fullscreen_[data-player-wrapper]]:rounded-none [&:fullscreen_details]:hidden">
+        <div ref={playerRoot} data-episode-player className="mt-4 [&:fullscreen]:mt-0 [&:fullscreen]:bg-background [&:fullscreen]:h-screen [&:fullscreen]:w-screen [&:fullscreen>div]:w-full [&:fullscreen>div]:h-full [&:fullscreen_[data-player-wrapper]]:h-full [&:fullscreen_[data-player-wrapper]]:aspect-auto [&:fullscreen_[data-player-wrapper]]:rounded-none [&:fullscreen_details]:hidden">
           {waitingForDub ? (
             <div className="w-full aspect-video rounded-lg bg-secondary/40 ring-1 ring-border flex flex-col items-center justify-center gap-3 text-sm text-muted-foreground">
               {ani.isPending || ani.isFetching ? (
@@ -288,7 +296,7 @@ export function WatchView({ id, type, src, sub, s, e, nextEpisode, seasonEpisode
               )}
             </div>
           ) : source === "custom" ? (
-            <CustomPlayer key={key} startAt={startAt} src={playSrc} title={`${title}${year ? ` (${year})` : ""}${type === "tv" ? ` — S${s ?? 1}E${e ?? 1}` : ""}`} source={customSource} onSourceChange={setCustomSource} frameRef={frameRef} onFullscreen={() => void fullscreen()} overlay={skipOverlay} mediaIdentity={{ type, id, season: s ?? 1, episode: providerEpisode }} onProgress={(time, duration) => { last.current = { time, duration }; setPlayTime(time); }} />
+            <CustomPlayer key={key} startAt={startAt} src={playSrc} title={`${title}${year ? ` (${year})` : ""}${type === "tv" ? ` — S${s ?? 1}E${e ?? 1}` : ""}`} source={customSource} onSourceChange={setCustomSource} frameRef={frameRef} onFullscreen={() => void fullscreen()} overlay={skipOverlay} mediaIdentity={{ type, id, season: s ?? 1, episode: providerEpisode }} onProgress={(time, duration) => { last.current = { time, duration }; setPlayTime(time); if (duration > 60 && time >= duration - 0.5 && autoPrefsRef.current.autoNextEpisode) advanceEpisode(); }} />
           ) : (
             <Player
               key={key}
