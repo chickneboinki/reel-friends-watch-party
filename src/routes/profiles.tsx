@@ -1,0 +1,2 @@
+import { createFileRoute, Navigate } from "@tanstack/react-router";
+export const Route = createFileRoute("/profiles")({ head: () => ({ meta: [{title:"Account — BirchOS TV"},{name:"description",content:"Your BirchOS TV account."},{property:"og:title",content:"Account — BirchOS TV"},{property:"og:description",content:"Your BirchOS TV account."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary"}] }), component: () => <Navigate to="/settings" replace /> });

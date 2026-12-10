@@ -1,0 +1,13 @@
+# Import tasks
+- [x] Upgrade Custom Player with 35 researched provider entries, independent VidRock resolution, native HLS/video, visible controls and verified uploaded-video playback, speed, captions and mobile layout
+- [ ] Verify live provider playback and connect remaining independent adapters — VidRock streams fail or deny playback; other researched sources have no verified independent resolver endpoints
+- [x] Replace the existing Custom Player with capability-aware quality, audio, captions, speed, navigation, and diagnostics controls; verified controls with a playable fixture and preserved native controls for inaccessible providers
+- [x] Normalize Dub request headers and verify visible recovery while keeping selected audio
+- [ ] Verify successful Dub playback — live relay requests fail during destination validation; provider playback remains unverified
+- [x] Import source while preserving target runtime
+- [x] Apply schema, policies, signup settings and secure admin passkey
+- [x] Fix Ne Zha search and movie identity
+- [x] Restore username accounts with optional email, without personal viewing profiles
+- [x] Verify signed-in search, Reborn playback, party create/chat/delete, and admin access
+- [x] Find official Ne Zha 615453 viewing options and provide country-aware unavailable fallback instead of unverified embedded playback
+- [ ] Publish and verify external sports/provider paths — requires publication and available providers
