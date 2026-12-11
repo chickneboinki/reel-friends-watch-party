@@ -21,6 +21,7 @@ import {
 } from "react";
 import type Hls from "hls.js";
 
+import { PictureControls } from "@/components/fx/PictureControls";
 import { LANGUAGES, languageMatches, readPreferences, savePreferences, usePreferences } from "@/lib/preferences";
 import { cn } from "@/lib/utils";
 import { PlayerControls } from "./PlayerControls";
@@ -883,7 +884,7 @@ export function CustomPlayer({
         onSubtitleChange={selectSubtitle}
         onToggleSubtitles={() => savePreferences({ ...readPreferences(), subtitlesEnabled: !preferences.subtitlesEnabled })}
         onSubtitleSettings={updateSubtitleSettings}
-        settingsContent={settingsContent}
+        settingsContent={<>{settingsContent}<div className="mt-3 border-t border-border pt-3"><p className="mb-2 text-sm font-medium">Picture</p><PictureControls /></div></>}
         onPreviewTime={handlePreviewTime}
       />
 

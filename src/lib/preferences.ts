@@ -25,9 +25,15 @@ export function withPlaybackPreferences(src: string, prefs: Pick<Preferences, "a
     return url.toString();
   } catch { return src; }
 }
+export type Picture = { brightness: number; contrast: number; saturation: number };
+export const DEFAULT_PICTURE: Picture = { brightness: 100, contrast: 100, saturation: 100 };
+const pct = (v: unknown) => typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(200, Math.round(v))) : 100;
+export function pictureFilter(p: Picture): string {
+  return p.brightness === 100 && p.contrast === 100 && p.saturation === 100 ? "none" : `brightness(${p.brightness}%) contrast(${p.contrast}%) saturate(${p.saturation}%)`;
+}
 export const ACCENTS = ["gold", "blue", "mint", "rose", "violet"] as const;
-export type Preferences = { accent: typeof ACCENTS[number]; appearance: "midnight" | "charcoal"; motion: boolean; proxy: "none" | "birch"; sportsProxy: "none" | "birch"; sportsSource: string; autoStart: boolean; audioLanguage: string; subtitleLanguage: string; subtitlesEnabled: boolean; subtitleSettings: SubtitleSettings };
-export const DEFAULT_PREFERENCES: Preferences = { accent: "gold", appearance: "midnight", motion: true, proxy: "none", sportsProxy: "birch", sportsSource: "", autoStart: false, audioLanguage: "original", subtitleLanguage: "en", subtitlesEnabled: false, subtitleSettings: DEFAULT_SUBTITLE_SETTINGS };
+export type Preferences = { accent: typeof ACCENTS[number]; appearance: "midnight" | "charcoal"; motion: boolean; proxy: "none" | "birch"; sportsProxy: "none" | "birch"; sportsSource: string; autoStart: boolean; audioLanguage: string; subtitleLanguage: string; subtitlesEnabled: boolean; subtitleSettings: SubtitleSettings; picture: Picture };
+export const DEFAULT_PREFERENCES: Preferences = { accent: "gold", appearance: "midnight", motion: true, proxy: "none", sportsProxy: "birch", sportsSource: "", autoStart: false, audioLanguage: "original", subtitleLanguage: "en", subtitlesEnabled: false, subtitleSettings: DEFAULT_SUBTITLE_SETTINGS, picture: DEFAULT_PICTURE };
 export function normalizePreferences(value: unknown): Preferences {
   const p = value && typeof value === "object" ? value as Record<string, unknown> : {};
   const raw = p["subtitleSettings"];
@@ -45,6 +51,7 @@ export function normalizePreferences(value: unknown): Preferences {
       backgroundOpacity: typeof settings["backgroundOpacity"] === "number" ? Math.max(0, Math.min(1, settings["backgroundOpacity"])) : 0.65,
       offset: typeof settings["offset"] === "number" && Number.isFinite(settings["offset"]) ? Math.max(-30, Math.min(30, settings["offset"])) : 0,
     },
+    picture: (() => { const raw = p["picture"]; const x = raw && typeof raw === "object" ? raw as Record<string, unknown> : {}; return { brightness: pct(x["brightness"]), contrast: pct(x["contrast"]), saturation: pct(x["saturation"]) }; })(),
     accent: ACCENTS.find(a => a === p["accent"]) ?? "gold",
     appearance: p["appearance"] === "charcoal" ? "charcoal" : "midnight",
     motion: p["motion"] !== false,
@@ -64,7 +71,7 @@ export function savePreferences(p: Preferences) {
 export function usePreferences() {
   const [prefs, setPrefs] = useState<Preferences>(DEFAULT_PREFERENCES);
   useEffect(() => {
-    const load = () => setPrefs(readPreferences());
+    const load = () => { const next = readPreferences(); document.documentElement.style.setProperty("--video-picture", pictureFilter(next.picture)); setPrefs(next); };
     load();
     for (const event of ["birchos-settings", "birchos-profile", "storage"]) window.addEventListener(event, load);
     return () => { for (const event of ["birchos-settings", "birchos-profile", "storage"]) window.removeEventListener(event, load); };

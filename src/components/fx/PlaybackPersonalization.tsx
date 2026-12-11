@@ -3,6 +3,7 @@ import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { LANGUAGES, savePreferences, usePreferences } from "@/lib/preferences";
 import { setPlaybackAutoPrefs, usePlaybackAutoPrefs } from "@/lib/playback-automation";
+import { PictureControls } from "./PictureControls";
 import type { SubtitleSettings } from "@/components/player/types/player";
 
 function Choice({ label, value, options, onChange }: { label: string; value: string; options: readonly { code: string; label: string }[]; onChange: (value: string) => void }) {
@@ -18,6 +19,7 @@ export function PlaybackPersonalization() {
       {([{ key: "autoSkipIntro", label: "Auto-skip intro" }, { key: "autoSkipOutro", label: "Auto-skip outro" }, { key: "autoNextEpisode", label: "Auto-play next episode" }, { key: "autoReFullscreen", label: "Keep fullscreen between episodes" }] as const).map(({ key, label }) => <div key={key} className="flex items-center justify-between gap-4 border-b border-border py-3"><label htmlFor={key}>{label}</label><Switch id={key} checked={Boolean(auto[key])} onCheckedChange={enabled => setPlaybackAutoPrefs({ [key]: enabled })} /></div>)}
       <p className="mt-3 text-xs text-muted-foreground">Auto-start depends on browser permissions. Skipping requires available intro/outro times or supported provider controls.</p>
     </section>
+    <section className="space-y-4"><h2 className="text-lg font-semibold">Picture</h2><p className="text-xs text-muted-foreground">Saved for the current profile and applied to every movie, show, dub and sub.</p><PictureControls /></section>
     <section className="space-y-4"><h2 className="text-lg font-semibold">Language & subtitles</h2>
       <Choice label="Preferred spoken language" value={prefs.audioLanguage} options={LANGUAGES} onChange={audioLanguage => savePreferences({ ...prefs, audioLanguage })} />
       <p className="text-xs text-muted-foreground">Available audio languages vary by source. These settings do not translate or create dubbed audio.</p>
