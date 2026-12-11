@@ -597,7 +597,7 @@ export function CustomPlayer({
     gestureRef.current = null;
   };
 
-  const videoStyle: CSSProperties = { filter: `brightness(${brightness})` };
+  const videoStyle: CSSProperties = { filter: `var(--video-picture-chain,) brightness(${brightness})` };
 
   return (
     <div

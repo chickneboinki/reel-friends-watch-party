@@ -582,3 +582,4 @@ html.player-fs-active [data-player-wrapper] {
 
 /* Viewer picture adjustments (brightness/contrast/color) for every player */
 video, iframe { filter: var(--video-picture, none); }
+video:fullscreen, iframe:fullscreen, video.player-fs, iframe.player-fs, .player-fs video, .player-fs iframe, :fullscreen video, :fullscreen iframe { filter: var(--video-picture, none) !important; }

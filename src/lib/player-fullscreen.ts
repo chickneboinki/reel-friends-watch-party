@@ -30,6 +30,7 @@ video:fullscreen, video:-webkit-full-screen, video.${FS_CLASS}, .${FS_CLASS} {
   background: #000 !important; z-index: 2147483647 !important;
   transform: none !important; filter: none !important;
 }
+video:fullscreen, video.${FS_CLASS}, iframe.${FS_CLASS}, .${FS_CLASS} video, .${FS_CLASS} iframe { filter: var(--video-picture, none) !important; }
 html.${FS_ACTIVE_CLASS}, html.${FS_ACTIVE_CLASS} body {
   overflow: visible !important; transform: none !important; filter: none !important;
 }

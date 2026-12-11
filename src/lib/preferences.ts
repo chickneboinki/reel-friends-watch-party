@@ -71,7 +71,7 @@ export function savePreferences(p: Preferences) {
 export function usePreferences() {
   const [prefs, setPrefs] = useState<Preferences>(DEFAULT_PREFERENCES);
   useEffect(() => {
-    const load = () => { const next = readPreferences(); document.documentElement.style.setProperty("--video-picture", pictureFilter(next.picture)); setPrefs(next); };
+    const load = () => { const next = readPreferences(); document.documentElement.style.setProperty("--video-picture", pictureFilter(next.picture)); document.documentElement.style.setProperty("--video-picture-chain", pictureFilter(next.picture) === "none" ? "" : pictureFilter(next.picture)); setPrefs(next); };
     load();
     for (const event of ["birchos-settings", "birchos-profile", "storage"]) window.addEventListener(event, load);
     return () => { for (const event of ["birchos-settings", "birchos-profile", "storage"]) window.removeEventListener(event, load); };
